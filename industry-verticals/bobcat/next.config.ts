@@ -17,8 +17,13 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // the model one-sheet PDF route renders pages with Playwright's Chromium: load it from node_modules, never bundle it
-  serverExternalPackages: ['playwright', 'playwright-core'],
+  // the model one-sheet PDF route renders pages in headless Chromium (Playwright locally, @sparticuz/chromium +
+  // puppeteer-core on Vercel): load them from node_modules, never bundle them
+  serverExternalPackages: ['playwright', 'playwright-core', '@sparticuz/chromium', 'puppeteer-core'],
+  // the serverless Chromium binary (brotli files) is read from disk at runtime, so file tracing must ship it with the route
+  outputFileTracingIncludes: {
+    '/api/one-sheet': ['./node_modules/@sparticuz/chromium/bin/**'],
+  },
 
   // use this configuration to ensure that only images from the whitelisted domains
   // can be served from the Next.js Image Optimization API
