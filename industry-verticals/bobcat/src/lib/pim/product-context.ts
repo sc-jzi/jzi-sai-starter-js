@@ -159,5 +159,18 @@ export interface ProductAnalytics {
   has_offer: boolean;
 }
 
+/**
+ * The model one-sheet ("PDF Model Summary") of a product page, on `layout.sitecore.context.oneSheet` (src/lib/pim/one-sheet.ts):
+ * present only when marketing switched it on for the model in the Product Enrichment app, with the sections it allows.
+ */
+export interface OneSheetSettings {
+  sku: string;
+  model: string;
+  sections: ('specs' | 'features' | 'attachments' | 'pricing')[];
+}
+
+export const oneSheetOf = (page: Page | null | undefined): OneSheetSettings | null =>
+  (page?.layout?.sitecore?.context as { oneSheet?: OneSheetSettings } | undefined)?.oneSheet ?? null;
+
 export const productAnalyticsOf = (page: Page | null | undefined): ProductAnalytics | null =>
   (page?.layout?.sitecore?.context as { productAnalytics?: ProductAnalytics } | undefined)?.productAnalytics ?? null;

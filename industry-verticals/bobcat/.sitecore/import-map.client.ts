@@ -29,7 +29,8 @@ import { DottedAccent } from 'components/non-sitecore/DottedAccent';
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton } from 'react-share';
 import Head from 'next/head';
 import { plainText, toJsonLd } from 'lib/json-ld';
-import { productOf, productPath, fitmentOf, carrierLabel, FACET_UNITS, listingOf, productAnalyticsOf } from 'lib/pim/product-context';
+import { oneSheetOf, productOf, productPath, fitmentOf, carrierLabel, FACET_UNITS, listingOf, productAnalyticsOf } from 'lib/pim/product-context';
+import OneSheetButton from 'src/one-sheet/OneSheetButton';
 import { ParallaxBanner } from 'react-scroll-parallax';
 import { ParallaxBackgroundImage } from 'components/non-sitecore/ParallaxBackgroundImage';
 import { IconAccent } from 'components/non-sitecore/IconAccent';
@@ -209,6 +210,7 @@ const importMap = [
   {
     module: 'lib/pim/product-context',
     exports: [
+      { name: 'oneSheetOf', value: oneSheetOf },
       { name: 'productOf', value: productOf },
       { name: 'productPath', value: productPath },
       { name: 'fitmentOf', value: fitmentOf },
@@ -216,6 +218,12 @@ const importMap = [
       { name: 'FACET_UNITS', value: FACET_UNITS },
       { name: 'listingOf', value: listingOf },
       { name: 'productAnalyticsOf', value: productAnalyticsOf },
+    ]
+  },
+  {
+    module: 'src/one-sheet/OneSheetButton',
+    exports: [
+      { name: 'default', value: OneSheetButton },
     ]
   },
   {

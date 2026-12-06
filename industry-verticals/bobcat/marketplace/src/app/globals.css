@@ -655,3 +655,6 @@ textarea {
 .pe-cld__empty { max-width: 360px; aspect-ratio: 1200 / 630; display: grid; place-items: center; text-align: center; padding: 12px; border: 1px dashed var(--pe-border, #ccc); border-radius: 6px; font-size: 13px; }
 .pe-cld__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .pe-cld__actions .pe-btn { display: inline-flex; align-items: center; gap: 6px; }
+.pe-check .pe-muted.pe-warn {
+  color: #b45309;
+}

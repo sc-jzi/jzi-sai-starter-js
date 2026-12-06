@@ -25,7 +25,7 @@ export interface PimListed {
   model_years?: string | null;
   key_specs?: Record<string, string>;
 }
-export interface PimSpec { group: string; label: string; value: string; unit?: string | null; sort?: number }
+export interface PimSpec { group: string; label: string; value: string; unit?: string | null; sort?: number; facet_key?: string | null }
 export interface PimProduct extends PimListed {
   specs: PimSpec[];
   gallery_urls?: string[] | null;

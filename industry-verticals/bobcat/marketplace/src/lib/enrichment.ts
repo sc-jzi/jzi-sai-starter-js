@@ -16,6 +16,15 @@ export const OFFER_PAGES = [
   { id: '{19CC9131-35A2-4B43-86D3-CB9C2A1F5DB5}', label: 'Special Offers', text: 'View Offers' },
 ];
 
+/** The sections a model summary PDF can hold, in print order (the site's src/lib/pim/one-sheet-sections.ts). */
+export const MODEL_SUMMARY_SECTIONS = [
+  { key: 'specs', label: 'Specifications' },
+  { key: 'features', label: 'Features' },
+  { key: 'attachments', label: 'Compatible attachments' },
+  { key: 'pricing', label: 'Pricing' },
+] as const;
+export type ModelSummarySection = (typeof MODEL_SUMMARY_SECTIONS)[number]['key'];
+
 export interface EnrichmentValues {
   marketingTitle: string;
   summaryOverride: string;
@@ -30,6 +39,10 @@ export interface EnrichmentValues {
   noindex: boolean;
   discontinuedHandling: '' | 'Keep page' | 'Redirect to successor' | 'Hide';
   featuredAttachments: string[];
+  /** "PDF Model Summary" on the product page: the link shows and `?print=true` answers only when this is on */
+  modelSummary: boolean;
+  /** the sections in that PDF, in print order; all of them when every one is ticked */
+  modelSummarySections: ModelSummarySection[];
 }
 
 export interface EnrichmentItem {
@@ -55,6 +68,15 @@ export const EMPTY_VALUES: EnrichmentValues = {
   noindex: false,
   discontinuedHandling: '',
   featuredAttachments: [],
+  modelSummary: false,
+  modelSummarySections: MODEL_SUMMARY_SECTIONS.map((s) => s.key),
+};
+
+/** The stored sections (one key per line); empty means all, so a section added later is included by default. */
+const sectionsOf = (v: string): ModelSummarySection[] => {
+  const asked = v.split(/\r?\n/).map((s) => s.trim().toLowerCase());
+  const keys = MODEL_SUMMARY_SECTIONS.map((s) => s.key).filter((k) => asked.includes(k));
+  return keys.length ? keys : MODEL_SUMMARY_SECTIONS.map((s) => s.key);
 };
 
 type Field = { name: string; value: string };
@@ -101,6 +123,8 @@ const toItem = (category: string, n: Node): EnrichmentItem => {
       noindex: f['Noindex'] === '1',
       discontinuedHandling: (f['Discontinued Handling'] || '') as EnrichmentValues['discontinuedHandling'],
       featuredAttachments: (f['Featured Attachments'] || '').split(/\r?\n/).map((s) => s.trim().toUpperCase()).filter(Boolean),
+      modelSummary: f['Model Summary PDF'] === '1',
+      modelSummarySections: sectionsOf(f['Model Summary Sections'] || ''),
     },
   };
 };
@@ -156,6 +180,12 @@ const toFields = (sku: string, v: EnrichmentValues): Field[] => [
   { name: 'Noindex', value: v.noindex ? '1' : '' },
   { name: 'Discontinued Handling', value: v.discontinuedHandling },
   { name: 'Featured Attachments', value: v.featuredAttachments.join('\n') },
+  { name: 'Model Summary PDF', value: v.modelSummary ? '1' : '' },
+  // every section ticked is stored as empty ("all")
+  {
+    name: 'Model Summary Sections',
+    value: v.modelSummarySections.length === MODEL_SUMMARY_SECTIONS.length ? '' : v.modelSummarySections.join('\n'),
+  },
 ];
 
 /** Save: creates the item on the first save (in the category's folder), then updates it. Returns the item read back. */

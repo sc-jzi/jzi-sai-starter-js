@@ -6,6 +6,8 @@ import {
   EMPTY_VALUES,
   EnrichmentItem,
   EnrichmentValues,
+  MODEL_SUMMARY_SECTIONS,
+  ModelSummarySection,
   OFFER_PAGES,
   publishEnrichment,
   saveEnrichment,
@@ -374,6 +376,11 @@ export default function ProductView({
               </div>
             )}
 
+            {product.product_kind === 'machine' && (
+              <ModelSummaryFields product={product} values={values} attachmentCount={allAttachments.length}
+                attachmentsLoaded={!!groups} saved={!!item?.values.modelSummary && !dirty} set={set} />
+            )}
+
             <h4 className="pe-h4">Search and AI answers</h4>
             <label className="pe-field">
               <span className="pe-label">
@@ -424,6 +431,93 @@ export default function ProductView({
         </form>
       </div>
     </section>
+  );
+}
+
+/**
+ * Model summary (PDF): whether the product page shows the "PDF Model Summary" link (and answers `?print=true`), and which
+ * sections the PDF holds. Each section says what it will show for this model, so nobody switches on an empty one: the
+ * data comes from the PIM (specs, attachments, price) and from this enrichment (highlights).
+ */
+function ModelSummaryFields({
+  product,
+  values,
+  attachmentCount,
+  attachmentsLoaded,
+  saved,
+  set,
+}: {
+  product: PimProduct;
+  values: EnrichmentValues;
+  attachmentCount: number;
+  attachmentsLoaded: boolean;
+  /** switched on and saved: the PDF page can be previewed */
+  saved: boolean;
+  set: <K extends keyof EnrichmentValues>(k: K, v: EnrichmentValues[K]) => void;
+}) {
+  const keySpecs = product.specs.filter((s) => !!s.facet_key).length;
+  const highlights = values.highlights.split(/\r?\n/).filter((l) => l.trim()).length;
+  const gallery = (product.gallery_urls ?? []).filter(Boolean).length;
+  const priced = product.status === 'active' && !!product.msrp;
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const what: Record<ModelSummarySection, { text: string; empty: boolean }> = {
+    specs: product.specs.length > keySpecs
+      ? { text: `${plural(product.specs.length, 'spec')} from the PIM`, empty: false }
+      : { text: 'Only key specs in the PIM (shown in the header band)', empty: true },
+    features: highlights || gallery
+      ? { text: [highlights && plural(highlights, 'highlight'), gallery && plural(gallery, 'photo')].filter(Boolean).join(', '), empty: false }
+      : { text: 'No highlights or photos yet', empty: true },
+    attachments: !attachmentsLoaded
+      ? { text: 'Loading…', empty: false }
+      : attachmentCount
+        ? { text: `${plural(attachmentCount, 'attachment')} (PIM fitment)`, empty: false }
+        : { text: 'No attachments in the PIM', empty: true },
+    pricing: priced
+      ? { text: `$${Math.round(product.msrp!).toLocaleString('en-US')} from the PIM`, empty: false }
+      : { text: product.status === 'active' ? 'No price in the PIM' : 'Not shown for discontinued models', empty: true },
+  };
+  const toggle = (k: ModelSummarySection) => {
+    const on = values.modelSummarySections.includes(k);
+    if (on && values.modelSummarySections.length === 1) return; // at least one section
+    set('modelSummarySections', MODEL_SUMMARY_SECTIONS.map((s) => s.key).filter((x) => (x === k ? !on : values.modelSummarySections.includes(x))));
+  };
+
+  return (
+    <div className="pe-field">
+      <span className="pe-label">Model summary (PDF)</span>
+      <label className="pe-check pe-check--inline">
+        <input type="checkbox" checked={values.modelSummary} onChange={(e) => set('modelSummary', e.target.checked)} />
+        <span>Show the &quot;PDF Model Summary&quot; link on the product page</span>
+      </label>
+      <span className="pe-hint">
+        Off: no link, and the print URL (?print=true) opens the normal product page instead of a sheet. Dealers and visitors
+        can leave sections out, but never add one you have not ticked here.
+      </span>
+      <div className="pe-checks">
+        {MODEL_SUMMARY_SECTIONS.map((s) => {
+          const on = values.modelSummarySections.includes(s.key);
+          return (
+            <label key={s.key} className={`pe-check${on && values.modelSummary ? ' is-on' : ''}`}>
+              <input type="checkbox" checked={on} disabled={!values.modelSummary} onChange={() => toggle(s.key)} />
+              <span>{s.label}</span>
+              <span className={`pe-muted${what[s.key].empty ? ' pe-warn' : ''}`}>{what[s.key].text}</span>
+            </label>
+          );
+        })}
+      </div>
+      {values.modelSummary && (
+        <span className="pe-hint">
+          Sections without data are left out of the sheet, never printed as an empty page.{' '}
+          {saved ? (
+            <a className="pe-link" href={`${productUrl(product)}?print=true`} target="_blank" rel="noreferrer">
+              Preview the model summary
+            </a>
+          ) : (
+            'Save to preview it.'
+          )}
+        </span>
+      )}
+    </div>
   );
 }
 

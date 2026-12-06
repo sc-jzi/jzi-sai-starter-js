@@ -1,0 +1,385 @@
+// Model one-sheet: Letter-size print layout (src/one-sheet/OneSheet.tsx). On screen the sheet sits on a grey desk under
+// the toolbar; in print only the sheet is printed, with backgrounds (the orange bars and the key-spec band).
+
+$orange: var(--bg-accent, #ff3600);
+$ink: #1a1a1a;
+$muted: #5c5c5c;
+$rule: #d9d9d9;
+
+.screen {
+  min-height: 100vh;
+  background: #e6e6e6;
+  padding: 0 0 48px;
+  font-family: var(--font-family, Arial, sans-serif);
+  color: $ink;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 12px 24px;
+  margin-bottom: 32px;
+  background: #fff;
+  border-bottom: 1px solid $rule;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.toolbarBack {
+  color: $ink;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: $orange;
+  }
+}
+
+.toolbarSections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+
+  legend {
+    float: left;
+    width: auto;
+    margin: 0 8px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  label {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: $orange;
+  }
+}
+
+.toolbarActions {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.sheet {
+  width: 8.5in;
+  min-height: 11in;
+  margin: 0 auto;
+  padding: 0.45in 0.5in 0.4in;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 15%);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 4px solid $orange;
+}
+
+.wordmark {
+  font-family: var(--font-heading, Arial Narrow, sans-serif);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $orange;
+}
+
+.headerType {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $muted;
+}
+
+.headerModel {
+  font-family: var(--font-heading, Arial Narrow, sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.headerPrice {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 3.4in;
+  gap: 0.3in;
+  align-items: center;
+  padding: 18px 0 14px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading, Arial Narrow, sans-serif);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $muted;
+}
+
+.tagline {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: $orange;
+}
+
+.summary p {
+  margin: 0 0 6px;
+}
+
+.notice {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.heroImage {
+  width: 100%;
+  max-height: 2.6in;
+  object-fit: contain;
+}
+
+.keySpecs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(1.2in, 1fr));
+  gap: 1px;
+  margin-bottom: 18px;
+  background: #fff;
+  border-top: 2px solid $ink;
+  border-bottom: 2px solid $ink;
+}
+
+.keySpec {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 8px;
+  background: #f3f3f3;
+}
+
+.keySpecValue {
+  font-family: var(--font-heading, Arial Narrow, sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.keySpecLabel {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $muted;
+}
+
+.block {
+  margin-bottom: 16px;
+  break-inside: auto;
+}
+
+.blockTitle {
+  margin: 0 0 8px;
+  padding-left: 8px;
+  border-left: 4px solid $orange;
+  font-family: var(--font-heading, Arial Narrow, sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+.specColumns {
+  columns: 2;
+  column-gap: 0.3in;
+}
+
+.specTable {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+  break-inside: avoid;
+
+  th {
+    padding: 4px 6px;
+    background: $ink;
+    color: #fff;
+    font-size: 10px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td {
+    padding: 3px 6px;
+    border-bottom: 1px solid $rule;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25in;
+  align-items: start;
+}
+
+.featureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    margin-bottom: 5px;
+    padding-left: 16px;
+
+    // the orange check is decoration, drawn in CSS
+    &::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 5px;
+      height: 9px;
+      border: solid $orange;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.gallery {
+  display: flex;
+  gap: 6px;
+
+  img {
+    width: 1.15in;
+    height: 0.85in;
+    object-fit: cover;
+    background: #f3f3f3;
+  }
+}
+
+.attachmentsBlock {
+  break-before: auto;
+}
+
+.attachmentGroup {
+  margin-bottom: 8px;
+  break-inside: avoid;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: $muted;
+  }
+}
+
+.attachmentList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 9.5px;
+  }
+
+  img {
+    flex: none;
+    width: 0.45in;
+    height: 0.35in;
+    object-fit: contain;
+  }
+}
+
+.footer {
+  display: flex;
+  gap: 0.3in;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid $rule;
+  font-size: 8.5px;
+  color: $muted;
+
+  p {
+    margin: 0;
+  }
+}
+
+.footerSku {
+  white-space: nowrap;
+}
+
+@page {
+  size: letter;
+  margin: 0.4in 0.45in;
+}
+
+@media print {
+  .screen {
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .screen,
+  .sheet,
+  .keySpec,
+  .specTable th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

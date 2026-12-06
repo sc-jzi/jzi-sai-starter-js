@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import client from 'lib/sitecore-client';
+import { OneSheetSection, parseSections } from './one-sheet-sections';
 
 /**
  * Product enrichment (catalog plan sections 4 and 7): marketing's additions to a PIM product, kept in Sitecore under
@@ -33,6 +34,12 @@ export interface Enrichment {
   noindex: boolean;
   discontinuedHandling: DiscontinuedHandling;
   featuredAttachments: string[];
+  /**
+   * The "PDF Model Summary" (model one-sheet), switched on per model in the Product Enrichment app: the product page
+   * shows the link and answers `?print=true` only when this is set. `sections` are the ones marketing chose (all, when
+   * none are ticked); a dealer can only narrow them.
+   */
+  oneSheet: { sections: OneSheetSection[] } | null;
 }
 
 type EdgeField = { name: string; value?: string | null; jsonValue?: unknown };
@@ -65,6 +72,7 @@ const toEnrichment = (sku: string, fields: EdgeField[]): Enrichment => {
     noindex: text('Noindex') === '1',
     discontinuedHandling: handlingOf(text('Discontinued Handling')),
     featuredAttachments: lines(text('Featured Attachments')).map((s) => s.toUpperCase()),
+    oneSheet: text('Model Summary PDF') === '1' ? { sections: parseSections(lines(text('Model Summary Sections')).join(',')) } : null,
   };
 };
 

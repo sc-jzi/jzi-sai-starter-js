@@ -14,7 +14,8 @@ import {
 } from '@sitecore-content-sdk/nextjs';
 import { ComponentProps } from 'lib/component-props';
 import { plainText, toJsonLd } from 'lib/json-ld';
-import { productOf, productPath, ProductContext } from 'lib/pim/product-context';
+import { oneSheetOf, productOf, productPath, ProductContext } from 'lib/pim/product-context';
+import OneSheetButton from 'src/one-sheet/OneSheetButton';
 
 /**
  * ProductHero: the Product page's own fields (no datasource) - a gallery of Image1-Image4 beside the model name (Title),
@@ -103,6 +104,11 @@ const ProductHeroView = ({ props, look }: { props: ComponentProps; look: Look })
   const [save, setSave] = useState<SaveState>('idle');
   const discontinued = product?.status === 'discontinued';
   const jsonLd = isEditing ? null : productJsonLd(f, product);
+  // the "PDF Model Summary" (model one-sheet): only when marketing switched it on for this model (Product Enrichment app)
+  const sheet = oneSheetOf(page);
+  const oneSheet = sheet && (
+    <OneSheetButton sku={sheet.sku} model={sheet.model} allowed={sheet.sections} isEditing={isEditing} />
+  );
 
   useEffect(() => {
     if (isEditing || !key) return;
@@ -269,6 +275,7 @@ const ProductHeroView = ({ props, look }: { props: ComponentProps; look: Look })
           <RichText field={f.OfferText} className="product-hero__offer-text" />
         </div>
       )}
+      {oneSheet}
       {has(f.BrochureLink) && (
         <p className="product-hero__brochure">
           <Link field={f.BrochureLink as LinkField} className="bobcat-arrow-link" />

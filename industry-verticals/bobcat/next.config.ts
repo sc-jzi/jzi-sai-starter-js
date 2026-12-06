@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // the model one-sheet PDF route renders pages with Playwright's Chromium: load it from node_modules, never bundle it
+  serverExternalPackages: ['playwright', 'playwright-core'],
+
   // use this configuration to ensure that only images from the whitelisted domains
   // can be served from the Next.js Image Optimization API
   // see https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
