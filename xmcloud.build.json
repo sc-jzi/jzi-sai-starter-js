@@ -199,6 +199,16 @@
       "type": "sxa",
       "buildCommand": "build",
       "runCommand": "next:start"
+    },
+    "canadian-hearing-services": {
+      "path": "./industry-verticals/canadian-hearing-services",
+      "nodeVersion": "24.22.3",
+      "packageManager": "npm",
+      "jssDeploymentSecret": "110F1C44A496B45478640DD36F80C18C9",
+      "enabled": true,
+      "type": "sxa",
+      "buildCommand": "build",
+      "runCommand": "next:start"
     }
   },
   "postActions": {

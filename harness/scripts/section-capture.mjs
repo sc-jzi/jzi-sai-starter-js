@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { die, parseArgs, demoDir, safeWrite, readJson, rootRel, chromeBands, topLabels, isAdBand, verdictStamp } from "./_lib.mjs";
 import { measureBand } from "./_measure.mjs";
+import { parseYaml } from "./_yaml.mjs";
 
 const { flags } = parseArgs(process.argv.slice(2));
 const customer = flags.customer, url = flags.url;
@@ -127,6 +128,20 @@ if (flags.compare && result) {
   const far = (a, b, t) => { const A = lum(a), B = lum(b); if (!A || !B) return a !== b; return Math.max(...A.map((v, i) => Math.abs(v - B[i]))) > t; };
   const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 50);   // 50: captures made before the 400-character text limit hold 80 characters
   const refBands = chromeBands(ref), demoBands = chromeBands(result);
+  // live bands the approved plan drops on purpose (droppedLiveSections, validated by P12b/P12c) are not built: they never take a built band
+  const planObj = (() => { try { return parseYaml(readFileSync(join(demo, "demo-plan.yaml"), "utf8")); } catch { return null; } })();
+  const cmpFile = String(flags.compare);
+  const droppedHere = new Set(((cmpFile === "sections.json" ? planObj?.site?.droppedLiveSections
+    : (planObj?.site?.pages ?? []).find((pg) => pg?.sectionsFile === cmpFile)?.droppedLiveSections) ?? []).map(Number));
+  // the order a visitor sees: only elements whose centre is inside the viewport (a carousel keeps its other slides and clones off screen),
+  // and a heading tag that only wraps the buttons beside it (same row, same text) counts as those buttons, not as a heading
+  const vw = Number(ref.viewport?.width ?? ref.viewport) || width;
+  const seenOrder = (b) => {
+    const els = (b.elements ?? []).filter((e) => e.x == null || e.w == null || (e.x + e.w / 2 >= 0 && e.x + e.w / 2 <= vw));
+    if (!els.length) return String(b.order ?? "").split(",").filter((r, i, a) => r !== a[i - 1]).join(",");   // stored order, repeated roles merged as measured ones are
+    const wraps = (h) => { const row = els.filter((e) => e.role === "button" && e.y === h.y); return row.length > 0 && norm(row.map((e) => e.text).join("")) === norm(h.text); };
+    return els.filter((e) => !(e.role === "heading" && wraps(e))).map((e) => e.role).filter((r, i, a) => r !== a[i - 1]).join(",");
+  };
   const bad = [];
   const used = new Set(demoBands.headerIdx != null ? [demoBands.headerIdx] : []);
   const pairs = {};   // live section index -> the built section it was compared with (the review page shows both crops)
@@ -141,7 +156,10 @@ if (flags.compare && result) {
     if (R.button && !D.button) bad.push(`${nm}: the button is missing`);
     if (!R.button && D.button) bad.push(`${nm}: the demo shows a button the prospect's section does not have`);
     if (R.imageSide !== D.imageSide && !(R.imageSide === "none" && D.imageSide === "none")) bad.push(`${nm}: image side ${D.imageSide} (prospect ${R.imageSide})`);
-    if (R.order !== D.order) bad.push(`${nm}: element order ${D.order} (prospect ${R.order})`);
+    // a grid of repeated items (cards, tiles) flattens into an order that depends on how its rows wrap: compare the items instead
+    const sameItems = R.repeat?.count >= 3 && D.repeat && R.repeat.count === D.repeat.count && R.repeat.media === D.repeat.media;
+    if (sameItems) { if (R.repeat.cols && D.repeat.cols && R.repeat.cols !== D.repeat.cols) bad.push(`${nm}: items per row ${D.repeat.cols} (prospect ${R.repeat.cols})`); }
+    else { const ro = seenOrder(R), dd = seenOrder(D); if (ro !== dd) bad.push(`${nm}: element order ${dd} (prospect ${ro})`); }
     if (!!R.eyebrow !== !!D.eyebrow) bad.push(`${nm}: eyebrow ${D.eyebrow ? "shown but the prospect has none" : "missing"}`);
     if (R.form && D.form && R.form.submit && !D.form.submit) bad.push(`${nm}: form has no submit button`);
     if (R.video && !D.video) bad.push(`${nm}: the video is missing`);
@@ -152,8 +170,11 @@ if (flags.compare && result) {
     else if (!R.scroller && shown(R) >= 3 && shown(D) < Math.ceil(shown(R) / 2)) bad.push(`IMAGES ${nm}: the built section shows ${shown(D)} of the prospect's ${shown(R)} images`);
     if (D.lowContrast?.length && !(R.lowContrast?.length)) bad.push(`${nm}: unreadable text (colour ~ background): ${D.lowContrast.map((c) => `"${c.text}" ${c.color} on ${c.on}`).join("; ")}`);
     if (R.eyebrow && D.eyebrow && far(D.eyebrow.color, R.eyebrow.color, 40)) bad.push(`${nm}: eyebrow colour ${D.eyebrow.color} (prospect ${R.eyebrow.color})`);
-    if ((R.cards.length === 0) !== (D.cards.length === 0)) bad.push(`${nm}: inner card backgrounds ${D.cards.length ? "present in the demo (" + D.cards.map((c) => c.background).join(" ") + ") but not on the prospect's site" : "missing"}`);
-    else if (R.cards[0] && D.cards[0] && far(D.cards[0].background, R.cards[0].background, 20)) bad.push(`${nm}: card background ${D.cards[0].background} (prospect ${R.cards[0].background})`);
+    // a reference read from screenshots may not list cards, or list them without a background: not measured, so not compared
+    const rCards = R.cards ?? [], dCards = D.cards ?? [], cardsMeasured = Array.isArray(R.cards) && rCards.every((c) => c?.background);
+    if (!cardsMeasured) { /* not measured */ }
+    else if ((rCards.length === 0) !== (dCards.length === 0)) bad.push(`${nm}: inner card backgrounds ${dCards.length ? "present in the demo (" + dCards.map((c) => c.background).join(" ") + ") but not on the prospect's site" : "missing"}`);
+    else if (rCards[0] && dCards[0] && far(dCards[0].background, rCards[0].background, 20)) bad.push(`${nm}: card background ${dCards[0].background} (prospect ${rCards[0].background})`);
     // a carousel/scroller (or a band wider than the viewport) has no meaningful content width: its width is the hidden slides
     if (R.contentWidth && !R.scroller && Math.abs(D.contentWidth - R.contentWidth) > R.contentWidth * 0.2) bad.push(`${nm}: content width ${D.contentWidth}px (prospect ${R.contentWidth}px)`);
     if (!isFooter) return;
@@ -166,6 +187,7 @@ if (flags.compare && result) {
   for (const R of ref.sections) {
     if (R.index === refBands.headerIdx) continue;   // the header band is measured by header-styles.mjs --compare
     if (isAdBand(R)) continue;                      // an ad slot is never built and never compared
+    if (droppedHere.has(Number(R.index)) && R.index !== refBands.footerIdx) continue;   // dropped by the approved plan: not built, not paired
     if (R.index === refBands.footerIdx) {           // footer against footer, whatever its headings say
       const D = demoBands.footer && !used.has(demoBands.footerIdx) ? demoBands.footer : null;
       if (!D) { bad.push(`#${R.index} footer: not found in the demo`); continue; }
@@ -185,7 +207,11 @@ if (flags.compare && result) {
         ?? (() => {
           const nextTitled = ref.sections.find((x) => x.index > R.index && x.heading?.text && x.index !== refBands.footerIdx);
           const bound = nextTitled ? (open.find((d) => norm(d.heading?.text) === norm(nextTitled.heading.text))?.index ?? Infinity) : Infinity;
-          return open.filter((d) => d.index > lastPaired && d.index < bound && d.kind === R.kind && !d.heading?.text).sort((a, b) => a.index - b.index)[0];
+          // a built card grid whose card titles are real headings (the live titles are plain text) is still heading-less as a band,
+          // as long as none of its headings is another live band's heading
+          const liveHeads = new Set(ref.sections.filter((x) => x !== R).flatMap((x) => [...headingsOf(x)]));
+          const cardGrid = (d) => (R.cards ?? []).length > 1 && (d.cards ?? []).length > 1 && ![...headingsOf(d)].some((h) => liveHeads.has(h));
+          return open.filter((d) => d.index > lastPaired && d.index < bound && d.kind === R.kind && (!d.heading?.text || cardGrid(d))).sort((a, b) => a.index - b.index)[0];
         })()));
     // a titled band whose heading text is not found: pair it by position and shape instead, so a section is found by what it IS, not by
     // a heading written in to be matched. Only the next unpaired built band after the last pair, only when it has the same make-up

@@ -1,0 +1,75 @@
+# Client Brand Theme: Canadian Hearing Services (from https://www.chs.ca/: site-scraper extracted-styles.json, header-styles.json, sections*.json)
+client:
+  name: "Canadian Hearing Services"
+  sourceUrl: "https://www.chs.ca/"
+  extractedAt: "2026-12-07"
+  extractedBy: "site-scraper.mjs + header-styles.mjs + section-capture.mjs"
+colors:
+  primary: "#117a32"          # buttons, links, outline buttons, text-size active state
+  primaryForeground: "#ffffff"
+  secondary: "#056038"        # headings (dark green)
+  secondaryForeground: "#ffffff"
+  accent: "#7d55c7"           # ASL video pill (purple)
+  accentForeground: "#ffffff"
+  background: "#ffffff"
+  foreground: "#000000"
+  muted: "#f2f2f2"            # card and panel backgrounds (also #f9f9f9 on some panels)
+  mutedForeground: "#000000"
+  headerBackground: "#ffffff"
+  headerForeground: "#231f20"
+  footerBackground: "#0b6d35"
+  footerForeground: "#ffffff"
+  border: "#e5e5e5"
+  ring: "#117a32"
+  extra:
+    - { name: heroPanel, value: "#1a8a2e", use: "green text panel of the home hero slider" }
+    - { name: logoGreen, value: "#3fae2a", use: "light green in the logo and decorative corner triangles" }
+typography:
+  headingFamily: "Open Sans"
+  headingWeight: "700 (section headings), 500 (page titles)"
+  bodyFamily: "Open Sans"
+  bodyWeight: "400"
+  monoFamily: ""
+  googleFontsUrl: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap"
+  scale: { hero: "36px", h1: "48px", h2: "32px", h3: "26px", body: "18px", small: "14px" }
+  headingTransform: "none (buttons uppercase)"
+  letterSpacing: "normal"
+  lineHeight: "1.8 body, 1.2 headings"
+spacing:
+  density: "comfortable"
+  sectionGap: "72px"
+  containerMaxWidth: "1110px"
+  containerPadding: "15px"
+shape:
+  borderRadius: "0"
+  buttonRadius: "30px (pill)"
+  cardRadius: "0 (Hearing Clinics cards 6px)"
+  imageRadius: "0"
+  shadowStyle: "none (sticky header has a soft shadow)"
+  borderStyle: "2px green outline on secondary buttons"
+tone:
+  overall: "warm, human, accessible; real people signing and in conversation"
+  colorMode: "light"
+  contrast: "high: body text #000 on white; green #117a32 on white 5.45:1 (AA)"
+  imagery: "photography of Deaf and hard of hearing people, ASL, clinics; product shots on a light-green diagonal"
+  heroStyle: "slider: photo left, green panel right with a diagonal edge, white heading and text, white pill button"
+  cardStyle: "grey panel, photo above or beside, green heading, outline pill button"
+  navStyle: "white two-row header: logo, Text size A/A/A, English / ASL, utility links; menu with chevrons and two green pill buttons"
+siteThemeScss: |
+  body.site-canadian-hearing-services, .site-canadian-hearing-services {
+    --text-body: #000000; --text-body-inverted: #ffffff; --text-colored: #056038; --text-footer: #ffffff; --text-accent: #117a32;
+    --bg-body: #ffffff; --bg-footer: #0b6d35; --bg-main: #ffffff; --bg-main-alt: #f2f2f2; --bg-color: #e8f3ea;
+    --bg-saturated: #117a32; --bg-accent: #7d55c7; --border-color: #e5e5e5; --hr-color: #e5e5e5; --roundness: 30px;
+  }
+  body.site-canadian-hearing-services.dark, .dark .site-canadian-hearing-services {
+    --text-body: #ffffff; --text-body-inverted: #000000; --text-colored: #8fd19e; --text-footer: #ffffff; --text-accent: #8fd19e;
+    --bg-body: #10251a; --bg-footer: #0b3d22; --bg-main: #10251a; --bg-main-alt: #173322; --bg-color: #173322;
+    --bg-saturated: #117a32; --bg-accent: #9b7ad8; --border-color: #2c4a37; --hr-color: #2c4a37; --roundness: 30px;
+  }
+extraction:
+  confidence: "high"
+  method: "computed styles from the live site at 1440px (site-scraper, header-styles, section-capture); colours checked against the section crops"
+  notes:
+    - "Open Sans is a Google font: no substitute needed."
+    - "All text/background pairs above meet WCAG 2.2 AA (4.5:1) for body text; verify the hero panel white text (#ffffff on #1a8a2e is about 4.5:1) at build and darken if the looks gate allows."
+    - "Dark block is proposed (the live site has none); the demo's default is light."
