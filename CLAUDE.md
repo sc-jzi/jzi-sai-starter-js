@@ -9,7 +9,7 @@ a local Next.js app), driven from Cursor or Claude Code. Start with `README-DEMO
 - All other skills: `.skills/<name>/SKILL.md`. That is the only copy; `.cursor/skills` and `.claude/skills` hold generated stubs that point to it.
 
 ## Rules
-**`.skills/RULES.md` (R1–R27) is the one source for how a demo is built**, and it applies in every session, demo run or not. It is loaded
+**`.skills/RULES.md` (R1–R28) is the one source for how a demo is built**, and it applies in every session, demo run or not. It is loaded
 here in full, never summarised (a summary drifts): when anything else disagrees, it wins.
 
 @.skills/RULES.md

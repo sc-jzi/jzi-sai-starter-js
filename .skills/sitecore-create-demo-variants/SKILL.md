@@ -5,7 +5,7 @@ description: ALWAYS create client-named, pixel-matching variants (layout, spacin
 
 # Sitecore create demo variants
 
-> Rules: `.skills/RULES.md` (R1–R27) is the one source and wins over anything below; this skill refers to rules by number.
+> Rules: `.skills/RULES.md` (R1–R28) is the one source and wins over anything below; this skill refers to rules by number.
 
 > **Where this runs:** open the repo root. Paths such as `docs/ai/...` and `src/...` below belong to the customer app `industry-verticals/<customer>/` and never to `industry-verticals/prospera` (the read-only base app). If the customer is not clear from the conversation, take it from the plan being built. Shared reference docs live in `.skills/sitecore-reference/references/`.
 
@@ -125,6 +125,7 @@ For each section, create a new named export in the component's TSX file.
 - Add a modifier class on the wrapper (`variant-<kebab-name>`) and put the layout and spacing differences in a Sass partial at `src/assets/sass/variants/<kebab-component>/_<kebab-variant>.scss`, imported from `src/assets/sass/variants/index.scss`
 - Keep ALL Sitecore field helpers intact (`Text`, `ContentSdkImage`, `ContentSdkLink`, `ContentSdkRichText`)
 - Keep the `isEditing` guards ONLY for the elements this look shows (an empty field the look shows gets the editor placeholder so an author can fill it). An element the look does NOT show is not rendered at all, in the browser AND in Pages: never a bare `<Text field=…/>` or `<ContentSdkLink …/>` for an optional field the prospect's section lacks (it prints "[No text in field]" and an empty button in Pages). Wrap every optional element in a value check (`fields.X?.value`) combined with `isEditing` only where it is shown.
+- Pages shows the variant exactly as the site does (R28): `isEditing` adds empty-field placeholders only; a slider still shows one slide with working controls, tabs one panel, an accordion stays collapsed
 - Keep `params.styles` and `params.RenderingIdentifier` on the wrapper
 - **Colours are measured, not borrowed.** Put every measured colour into variant-scoped CSS custom properties at the top of the variant's SCSS (`--v-bg`, `--v-heading`, `--v-text`, `--v-eyebrow`, `--v-btn-bg`, `--v-btn-text`, `--v-card-bg`) and use only those in the rules. Use a theme variable (`var(--bg-saturated)`, `var(--text-body)`, `var(--roundness)`) only when the measured value equals the theme value. NEVER fall back to the theme accent for buttons, eyebrows or headings (the theme accent is wrong for some components and right for others: measure each)
 - Reuse the app's button and layout classes (`button button-main`, Bootstrap grid) where they fit the design
@@ -278,6 +279,7 @@ Phase 5.5 runs BEFORE page assembly because the variant definitions must exist i
 - [ ] Each variant keeps ALL Sitecore field helpers intact (Text, RichText, NextImage, Link)
 - [ ] Each variant guards empty fields it shows with `isEditing`; elements it does not show are not rendered (no "[No text in field]" / empty button in Pages)
 - [ ] Each variant uses `params.styles` and `params.RenderingIdentifier`
+- [ ] In Pages each variant looks like preview (R28): no slides stacked, no panels expanded or items unhidden because `isEditing` is true
 - [ ] Eyebrow/Header/Navigation variants come from `header-kit.mjs`, `build-check.mjs <c>` passes (R17) and the header gate (`--compare`) exited 0
 - [ ] Colours: measured values only in the variant's `--v-*` custom properties; theme variables only where equal; no theme-accent fallback for buttons/eyebrows/headings
 - [ ] Content parity: no element the prospect section lacks, none missing (submit button, columns); no stray `AppPlaceholder`; outermost wrapper owns the background

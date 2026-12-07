@@ -10,7 +10,7 @@ It decides WHAT to build (story, pages, sections), then creates a NEW Sitecore s
 Method: `harness/reference/demo-method.md` (Chain of Pain, AAA, Command of the Message, do the last thing first). Read it first.
 
 ## Rules
-**`.skills/RULES.md` (R1–R27) applies in full; read it before Phase T0.** It is the one source: this skill refers to a rule by its number and never
+**`.skills/RULES.md` (R1–R28) applies in full; read it before Phase T0.** It is the one source: this skill refers to a rule by its number and never
 restates it. The ones this engine leans on most: R1 two approvals, R2 Marketer MCP first, R3 the gate decides "done", R4 nothing deferred, R5 MCP-first
 writes, R12–R13 mirror the live site one component per section, R16 other demos are invisible, R17 the app builds, R18 no prospect names in the shared
 harness, R21 only this demo's own new site changes.

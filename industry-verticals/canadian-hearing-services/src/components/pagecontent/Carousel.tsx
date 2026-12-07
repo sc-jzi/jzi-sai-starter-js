@@ -176,7 +176,9 @@ const ChsSlider = (props: CarouselComponentProps, look: ChsSliderLook): JSX.Elem
         )}
         <div className="chs-slider__track" aria-live="polite">
           {items.map((item, i) => {
-            const active = i === index || isEditing;
+            // Pages shows the slider as the site does: one slide at a time; authors move between slides with the arrows / numbers
+            // and edit each slide in place (isEditing only adds placeholders for empty fields, never changes the layout)
+            const active = i === index;
             return (
               <div
                 key={item.id ?? i}

@@ -116,6 +116,12 @@ disagree, **this file wins** and the skill is the bug. Change a rule here, once.
   `run-gate.mjs approve <customer> harness --answer "<the SE's words>"`, then `guard-customer.mjs snapshot <customer>` (the guard does not read
   approvals; without a new snapshot it keeps reporting the approved file); after a no, revert it. Never change a measuring or checking script to
   pass its own check. *Enforced: run-gate (harness-snapshot.json, taken at `init`).*
+- **R28 Pages shows a component as the site does.** In the Pages editor a component keeps the layout, size and behaviour a visitor sees in
+  preview: a carousel or slider shows one slide at a time with its working arrows / dots (an author moves to a slide and edits it in place), tabs
+  show one panel, an accordion stays collapsed until clicked, a clamped or animated element keeps its shape. `isEditing` only adds the editor's
+  placeholders for EMPTY fields the look shows (and, where a field has no visible place, a small inline editor for it); it never stacks slides,
+  expands panels, unhides items or switches to an "editor-friendly" layout (no `active = i === index || isEditing`, no `hidden={!isEditing && …}`).
+  *Seen by the SE in Pages; checked by the variant checklist (`sitecore-create-demo-variants`).*
 
 ## Facts
 - **R20 Never invent facts.** Pains, quotes, numbers and names come from the transcript, RFP or the SE, marked stated / rfp / inferred; gaps stay gaps;
